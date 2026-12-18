@@ -1,77 +1,108 @@
-# AKAI APC Key 25 mk2 + mini mk2 → REAPER, one cable via mioXM
+# APC Key 25 mk2 + mini mk2 — RGB pad-light editor & display (no Ableton Live)
 
-Uses the RGB lights on the AKAI **APC Key 25** and **APC mini** *outside of
-Ableton Live*. It provides an **editor app** to author MIDI animations, a
-**display app** (standalone + VST3) that works as a monitor without plugging in
-the device, integration with **mio‑XM/XL** MIDI interfaces, and a simple REAPER
-integration for the red/green lights.
+Use the RGB pads on the AKAI **APC Key 25 mk2** and **APC mini mk2** for
+metronomes, step / backing-track animations, and cues — **without Ableton Live**.
 
-Everything needed to run both APCs over a single USB cable through an
-iConnectivity mio — the editor/display app, the REAPER light-controller daemon,
-and the exact mio routing that makes it clash-free and reboot-stable.
+The centerpiece is a native **editor app** that lets you author MIDI animations
+directly on the pads (beat scenes, metronome patterns, per-pad colours). A
+matching **display app** (standalone + VST3) plays those animations back as a
+monitor, so you can preview them with the device unplugged.
+
+The intended use case: a **headless Linux PC on old hardware** running as a
+**plug-and-play metronome / multi-backing-track player** — power it up and your
+APC just works.
+
+> Optional extras (further down): routing both APCs through one iConnectivity
+> mio over a single USB cable, and a REAPER red/green light controller for live
+> shows. Neither is required to use the editor/display app.
 
 ## In action
 
-Both devices, lighting up through the mio:
+Both devices, lighting up:
 
 | APC Key 25 mk2 | APC mini mk2 |
 |:--------------:|:------------:|
 | ![](images/key25.jpg) | ![](images/mini.jpg) |
 
-```
-Key25 mk2 ─USB─> mioXM socket 1 ─┐
-                                 ├─USB─> PC (ALSA "mioXM") ─> PipeWire/JACK ─> REAPER
-mini  mk2 ─USB─> mioXM socket 2 ─┘                                   │
-                                                                     v
-                                              tablight.py daemon: reads focused tab via reapy,
-                                              lights APC track/scene buttons + pads via direct rtmidi
-```
+## The main pieces
+
+### Editor app — make MIDI animations on the pads
+`editor/` is a JUCE C++ app for authoring **animations that drive the pad LEDs**
+— beat scenes and metronome patterns with per-pad colours — and playing them out
+over MIDI to whichever APC you point it at. It covers both the Key 25 and the
+mini through its auto-selecting **MIDI output ("Target Device")** dropdown, so
+one app handles either (or both) hardware models.
+
+- Beat-scene / metronome editor: grid selection, copy/paste, drag-move
+- Per-pad LED colour control (the 128-step velocity→colour palette)
+- Patterns serialize to a file and export as a MIDI file
+- Builds as a standalone app — see [`editor/README.md`](./editor/README.md) and
+  [`editor/AGENTS.md`](./editor/AGENTS.md)
+
+### Display app — standalone + VST3 monitor
+The same source also builds as a **display** variant (standalone and VST3) that
+plays your animations back as a visual/audio monitor. Because it doesn't need the
+physical device, you can preview an animation on any machine — or drop it in as a
+VST3 inside a DAW. Built from the extra makefiles in
+`editor/Builds/LinuxMakefile/` (`Makefile.display`, `Makefile.vst3`, …).
+
+## Optional extras
+
+### mio routing — both APCs on one USB cable
+If you want to hang **both** APCs off a single iConnectivity **mio‑XM/XL** (one
+USB cable to the PC), `mio/` provides:
+
+- `setup.sh` — reproducibly configures the mio (USB-host pins + CC channel remaps
+  + MultiMax) so there are no clashes and the layout is stable across reboots.
+- `mioctl/` — the vendored CLI tool used to talk to the mio from Linux.
+
+See [`mio/README.md`](./mio/README.md). Not needed if you plug the APC(s)
+straight into the PC.
+
+### REAPER red/green light controller
+For live shows, `reaper/tablight.py` is a small read-only REAPER daemon (via
+`reapy`) that lights both APCs' single-colour buttons from REAPER's state:
+
+1. **Tab indicator** — track buttons **red** (tabs 1–8), scene buttons **green**
+   (9+), following the focused tab on both APCs at once.
+2. **At-start light** — Scene 1 (green) is ON only while the edit cursor sits at
+   the top of the song, so you can confirm a track is ready to launch.
+3. **Pad-clear-on-stop** — any transport stop wipes every RGB pad dark on both
+   APCs: a clean slate after your "stop all clips" buttons or any other stop.
+
+LEDs are sent with direct rtmidi to the mio output ports (REAPER's own send path
+doesn't reach the mio from this kind of rig). See `reaper/` + [`CONTEXT.md`](./CONTEXT.md).
 
 ## Repo map
 | Path | What it is |
 |------|-----------|
-| [`editor/`](./editor/) | **APCKey25Editor** — the JUCE C++ editor & display app (metronome/beat-scene editor + per-pad LED colour). Works for both APCs via its MIDI-output "Target Device" selector. |
-| [`reaper/`](./reaper/) | **REAPER integration** — `tablight.py` daemon (the light controller) + boot/autostart scripts, and the (retired) `ccshift` knob proxy kept as a fallback. |
-| [`mio/`](./mio/) | **mio routing for these two APCs** — `setup.sh` (reproducible pins + remaps + MultiMax) and the vendored `mioctl` CLI tool. |
-| [`CONTEXT.md`](./CONTEXT.md) | The full tour runbook: how it was solved, failure patterns, load-bearing assumptions, REAPER MIDI map. |
+| [`editor/`](./editor/) | **The editor & display app** (JUCE C++): pad MIDI-animation authoring, beat-scene/metronome editing, per-pad LED colour; builds standalone + VST3. Works for both APCs. |
+| [`reaper/`](./reaper/) | *Optional* — REAPER red/green light-controller daemon (`tablight.py`) + boot scripts; `ccshift` knob proxy kept as a fallback. |
+| [`mio/`](./mio/) | *Optional* — mio routing for both APCs on one cable: `setup.sh` + vendored `mioctl`. |
+| [`CONTEXT.md`](./CONTEXT.md) | Detailed field runbook: how the rig was solved, failure patterns, load-bearing assumptions, REAPER MIDI map. |
 | [`PROTOCOL.md`](./PROTOCOL.md) | Consolidated APC Key25 + mini wire protocol (LEDs, pad/button note maps, SysEx) with field observations. |
-| [`pdfs/`](./pdfs/) | Reference docs for these two devices: APC protocol + user guides, iConnectivity Common Sysex (the mio protocol). |
+| [`pdfs/`](./pdfs/) | Reference docs: APC protocol + user guides, iConnectivity Common Sysex (the mio protocol). |
 
-## The three indicators (`reaper/tablight.py`)
-A small read-only REAPER daemon (via `reapy`) that lights both APCs. LEDs are
-sent with **direct rtmidi** writes to the mio HST output ports (Key25 → `HST 3`,
-mini → `HST 2`) — *not* through REAPER, whose hardware-send path doesn't reach
-the mio from this rig.
+## Using an AI agent?
+Much of this was built iteratively with a coding agent. Handy prompts to get one
+started on this repo:
 
-1. **Tab indicator** — track buttons **red** for tabs 1–8, scene buttons
-   **green** for tabs 9+, on *both* APCs at once, following the focused
-   REAPER project tab (lights-only; no press-to-switch).
-2. **At-start light** — Scene 1 (green) is ON only while the focused song's
-   edit cursor sits at 1.1.00 (~0 s), so you can confirm a track is ready to
-   launch. Stays on through play-from-start.
-3. **Pad-clear-on-stop** — on *any* transport stop (playing → stopped) every
-   RGB pad on both APCs is wiped dark: a clean slate after your "stop all
-   clips" buttons or any other stop.
-
-## Quick start (deploying to a rig like tour)
-1. **Route the mio once** — plug both APCs into sockets 1 & 2, then
-   `mio/setup.sh` and power-cycle the mio + reboot the PC. (Or load the saved
-   preset slot 3.) See [`mio/README.md`](./mio/README.md).
-2. **Build the editor** (optional) — see [`editor/README.md`](./editor/README.md).
-3. **Install the REAPER integration** — put `reaper/tablight.py` +
-   `reaper/start-tablight.sh` where `tablight.desktop` points, and the same for
-   `start-reaper.sh` / `reaper.desktop`, then drop both `.desktop` files into
-   `~/.config/autostart/`. Adjust the hardcoded paths (they assume the tour
-   layout: `/home/tour/opencode/…`, REAPER at `/opt/REAPER/reaper`).
-4. **Boot** — autostart runs `reaper.desktop` (mio preset + REAPER) then
-   `tablight.desktop` (daemon). On a cold boot REAPER may pop a benign
-   "broken pipe" MIDI dialog while the bus-powered mio re-enumerates; dismiss
-   it and the daemon starts on its own.
-
-See [`CONTEXT.md`](./CONTEXT.md) for the complete, hard-won details.
+- **Build it** — "Clone `outpatience-svg/apc-mio-reaper`, install the JUCE build
+  deps from `editor/AGENTS.md`, then build the editor app
+  (`make -C editor/Builds/LinuxMakefile CONFIG=Release`). Tell me anything that's
+  missing or fails."
+- **Headless metronome box** — "Set this up as a headless Linux machine on old
+  hardware that plays my APC pad animations at login with no GUI interaction:
+  autostart the display app, keep CPU low, and make it survive reboots."
+- **Two APCs on one mio** — "Run `mio/setup.sh` to configure my mioXM for the Key
+  25 + mini, then verify `mioctl usbhost --list` shows pins on ports 21/22/23 and
+  that the CC ch1→ch2 remaps are active."
+- **Add an animation** — "Add a new [describe the pattern] pad animation / backing
+  track to the editor, using the existing beat-scene editor as a template and
+  exporting it as a MIDI file."
 
 ## Requirements
-- Linux (developed/verified on MX / Debian 13), REAPER v7.86+, a mioXM running
-  recent firmware, both APCs.
-- `python3` with `rtmidi` + `reapy` (REAPER's Python plugin) for the daemon;
-  `mido` for `mioctl`.
+- **Main app:** Linux (developed on MX / Debian 13), JUCE + the build deps listed
+  in `editor/AGENTS.md`, and an APC Key 25 mk2 and/or mini mk2.
+- *Optional mio extras:* an iConnectivity mio‑XM/XL, `python3` + `mido` (for `mioctl`).
+- *Optional REAPER extra:* REAPER v7+, `python3` with `rtmidi` + `reapy`.
