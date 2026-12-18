@@ -10,6 +10,14 @@ Everything needed to run both APCs over a single USB cable through an
 iConnectivity mio — the editor/display app, the REAPER light-controller daemon,
 and the exact mio routing that makes it clash-free and reboot-stable.
 
+## In action
+
+Both devices, lighting up through the mio:
+
+| APC Key 25 mk2 | APC mini mk2 |
+|:--------------:|:------------:|
+| ![](images/key25.jpg) | ![](images/mini.jpg) |
+
 ```
 Key25 mk2 ─USB─> mioXM socket 1 ─┐
                                  ├─USB─> PC (ALSA "mioXM") ─> PipeWire/JACK ─> REAPER
