@@ -2,6 +2,6 @@
 Type=Application
 Name=APC tab-light daemon
 Comment=Light track/scene buttons to show focused REAPER project tab (direct rtmidi + reapy read)
-Exec=/home/tour/opencode/start-tablight.sh
+Exec=%h/apc-mio-reaper/reaper/start-tablight.sh
 Terminal=false
 X-GNOME-Autostart-enabled=true

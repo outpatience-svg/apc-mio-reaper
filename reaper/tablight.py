@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """APC tab-light daemon — light track/scene buttons to show the focused REAPER project tab.
 
-Tour rig, 2026-12-17. Both APCs sit behind the iConnectivity mioXM; REAPER sees
+Live rig, 2026-12-17. Both APCs sit behind the iConnectivity mioXM; REAPER sees
 "Midi-Bridge:mioXM HST N" ports. Verified facts that shape this design:
 
   * REAPER's SendMIDIMessageToHardware does NOT reach the mio (no data light).
@@ -30,7 +30,11 @@ import sys
 import time
 
 # reapy lives in the reap venv; rtmidi is on system python3. Combine both.
-sys.path.insert(0, "/home/tour/opencode/reap/venv/lib/python3.13/site-packages")
+# Override with REAPY_SITE if your venv/site-packages lives elsewhere.
+sys.path.insert(0, os.environ.get(
+    "REAPY_SITE",
+    os.path.expanduser("~/opencode/reap/venv/lib/python3.13/site-packages"),
+))
 import reapy  # noqa: E402
 import rtmidi  # noqa: E402
 

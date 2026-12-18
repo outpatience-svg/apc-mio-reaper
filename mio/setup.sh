@@ -1,6 +1,6 @@
 #!/bin/sh
 # setup.sh — configure an iConnectivity mioXM to route the two AKAI APCs
-# (Key 25 mk2 + mini mk2) exactly as on the tour rig. Reproducible from a
+# (Key 25 mk2 + mini mk2) exactly as verified live. Reproducible from a
 # clean/fresh mio, and verified against the live working state.
 #
 #   Key25 mk2 ─USB─> mio physical socket 1 ─┐

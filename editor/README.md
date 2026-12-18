@@ -13,7 +13,7 @@ built from the extra makefiles in `Builds/LinuxMakefile/` (`Makefile.display`,
 `Makefile.vst3`, …). See `AGENTS.md` for full build + architecture notes.
 
 > Full source layout, build notes and architectural facts live in
-> [`AGENTS.md`](./AGENTS.md). This file adds how to run it on the tour rig.
+> [`AGENTS.md`](./AGENTS.md). This file adds how to run it on a live rig.
 
 ## Build (Linux)
 ```sh
@@ -37,7 +37,7 @@ makes the same binary work for *both* devices through the mio:
 
 Pick the port that matches whichever APC you're programming; the LED/pad note
 maps in `Source/APCProtocol.h` are per-device, and the auto-select + manual
-dropdown cover both. The deployed tour build lives at `~/Desktop/APCKey25Editor`
+dropdown cover both. The deployed build lives at `~/Desktop/APCKey25Editor`
 (see `../CONTEXT.md`).
 
 ## Source layout (summary)

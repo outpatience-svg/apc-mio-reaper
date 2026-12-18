@@ -2,6 +2,6 @@
 Type=Application
 Name=REAPER
 Comment=Start REAPER after the desktop loads (5 s delay)
-Exec=/home/tour/opencode/start-reaper.sh
+Exec=%h/apc-mio-reaper/reaper/start-reaper.sh
 Terminal=false
 X-GNOME-Autostart-enabled=true

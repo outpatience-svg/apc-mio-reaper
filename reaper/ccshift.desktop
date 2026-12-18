@@ -1,7 +1,7 @@
 [Desktop Entry]
-Version=1.0
 Type=Application
-Name=CC Shift Proxy
-Comment=Key25 knob CC transposition (48-55 -> 64-71)
-Exec=/home/tour/opencode/start-ccshift.sh
+Name=ccshift (APC knob CC-shift proxy)
+Comment=Fallback JACK MIDI proxy that rewrites Key25 knob CCs (retired; see CONTEXT.md)
+Exec=%h/apc-mio-reaper/reaper/start-ccshift.sh
+Terminal=false
 X-GNOME-Autostart-enabled=true

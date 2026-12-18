@@ -6,7 +6,7 @@
  * the originals), passes everything else through. Self-heals link state
  * every few seconds so REAPER restarts are transparent.
  *
- * No jack headers on tour: minimal self-declarations.
+ * No jack headers on the target box: minimal self-declarations.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,7 +40,7 @@ extern int jack_activate(jack_client_t c);
 #define CC_SHIFT 16   /* target: CC64-71. KNOWN CLASH: sustain pedal is also
                         CC64 (0x40) on ch0 — if a sustain pedal is ever used
                         simultaneously with Knob 1, REAPER cannot distinguish
-                        them. Acceptable: tour PC not used for sustain jobs. */
+                        them. Accepted on this rig: no sustain-pedal use. */
 
 static const char *SRC = "Midi-Bridge:APC Key 25 mk2 Control (capture)";
 static char dst[128] = "REAPER:MIDI Input 3";   /* last known REAPER input */
