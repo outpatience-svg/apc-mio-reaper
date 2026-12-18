@@ -1,9 +1,16 @@
 # APCKey25Editor — editor & display project
 
-A **JUCE C++17** GUI app that drives an AKAI APC over MIDI (MIDI-out only): a
-metronome / beat-scene editor plus per-pad LED colour control. It is the
-"editor and display" half of this rig — you author patterns/scenes here and it
-lights the pads on the hardware.
+A **JUCE C++17** app that drives an AKAI APC's RGB lights over MIDI (MIDI-out
+only), built as two things from the same source:
+
+- **Editor app** (standalone) — author MIDI animations: a metronome / beat-scene
+  editor plus per-pad LED colour control. You build patterns/scenes here.
+- **Display app** (standalone + VST3) — plays those animations back as a monitor,
+  working *without* the device plugged in (preview on any machine).
+
+The `.jucer` defines the standalone GUI target; the display / VST3 variants are
+built from the extra makefiles in `Builds/LinuxMakefile/` (`Makefile.display`,
+`Makefile.vst3`, …). See `AGENTS.md` for full build + architecture notes.
 
 > Full source layout, build notes and architectural facts live in
 > [`AGENTS.md`](./AGENTS.md). This file adds how to run it on the tour rig.

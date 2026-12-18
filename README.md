@@ -1,9 +1,14 @@
 # AKAI APC Key 25 mk2 + mini mk2 → REAPER, one cable via mioXM
 
-Everything needed to run **both** AKAI APCs (Key 25 mk2 + mini mk2) as a
-REAPER light controller over a **single USB cable** through an iConnectivity
-**mioXM** — the editor/display app, the REAPER integration, and the exact mio
-routing that makes it clash-free and reboot-stable.
+Uses the RGB lights on the AKAI **APC Key 25** and **APC mini** *outside of
+Ableton Live*. It provides an **editor app** to author MIDI animations, a
+**display app** (standalone + VST3) that works as a monitor without plugging in
+the device, integration with **mio‑XM/XL** MIDI interfaces, and a simple REAPER
+integration for the red/green lights.
+
+Everything needed to run both APCs over a single USB cable through an
+iConnectivity mio — the editor/display app, the REAPER light-controller daemon,
+and the exact mio routing that makes it clash-free and reboot-stable.
 
 ```
 Key25 mk2 ─USB─> mioXM socket 1 ─┐
