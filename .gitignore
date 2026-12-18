@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# JUCE build outputs (regenerate with `make -C Builds/LinuxMakefile` or Projucer)
+editor/Builds/*/build*/
+editor/Builds/LinuxMakefile/build*/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+
+# logs
+*.log

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=CC Shift Proxy
+Comment=Key25 knob CC transposition (48-55 -> 64-71)
+Exec=/home/tour/opencode/start-ccshift.sh
+X-GNOME-Autostart-enabled=true

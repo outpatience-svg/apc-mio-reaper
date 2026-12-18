@@ -1,0 +1,35 @@
+# Simple display-only VST3 Makefile
+
+CONFIG = Debug
+CXX = g++
+CXXFLAGS = -std=c++17 -fPIC -g -O0 -DDEBUG=1 -D_DEBUG=1 \
+           -DJucePlugin_Build_VST3=1 -DJucePlugin_Build_Standalone=0 \
+           -DJUCE_STANDALONE_APPLICATION=0 \
+           -DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 \
+           -I../../JuceLibraryCode -I$(HOME)/JUCE/modules
+
+INCLUDES = -I../../JuceLibraryCode -I$(HOME)/JUCE/modules -I../../Source
+LIBS = -lrt -ldl -lpthread -shared
+
+SOURCES = ../../Source/APCDisplayProcessor.cpp
+OBJECTS = $(SOURCES:../../Source/%.cpp=build-display/%.o)
+
+all: build-display/APCDisplay.vst3
+
+build-display/APCDisplay.vst3: $(OBJECTS)
+	@mkdir -p build-display/APCDisplay.vst3/Contents/x86_64-linux
+	$(CXX) -o build-display/APCDisplay.vst3/Contents/x86_64-linux/APCDisplay.so $(OBJECTS) $(LIBS)
+	@echo "Built: build-display/APCDisplay.vst3"
+
+build-display/%.o: ../../Source/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+
+clean:
+	rm -rf build-display
+
+install: all
+	mkdir -p ~/.vst3
+	cp -r build-display/APCDisplay.vst3 ~/.vst3/
+
+.PHONY: all clean install

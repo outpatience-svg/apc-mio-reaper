@@ -1,0 +1,73 @@
+# VST3 Makefile for APCKey25Editor
+
+# build with "V=1" for verbose builds
+ifeq ($(V), 1)
+V_AT =
+else
+V_AT = @
+endif
+
+DEPFLAGS := $(if $(word 2, $(TARGET_ARCH)), , -MMD)
+
+ifndef PKG_CONFIG
+  PKG_CONFIG=pkg-config
+endif
+
+ifndef CONFIG
+  CONFIG=Debug
+endif
+
+JUCE_ARCH_LABEL := $(shell uname -m)
+
+ifeq ($(CONFIG),Debug)
+  JUCE_BINDIR := build-vst3
+  JUCE_LIBDIR := build-vst3
+  JUCE_OBJDIR := build-vst3/intermediate/Debug
+  JUCE_OUTDIR := build-vst3
+
+  ifeq ($(TARGET_ARCH),)
+    TARGET_ARCH :=
+  endif
+
+  JUCE_CPPFLAGS := $(DEPFLAGS) "-DLINUX=1" "-DDEBUG=1" "-D_DEBUG=1" "-DJUCE_PROJUCER_VERSION=0x8000c" "-DJUCE_MODULE_AVAILABLE_juce_analytics=1" "-DJUCE_MODULE_AVAILABLE_juce_audio_basics=1" "-DJUCE_MODULE_AVAILABLE_juce_audio_devices=1" "-DJUCE_MODULE_AVAILABLE_juce_audio_formats=1" "-DJUCE_MODULE_AVAILABLE_juce_audio_processors=1" "-DJUCE_MODULE_AVAILABLE_juce_audio_processors_headless=1" "-DJUCE_MODULE_AVAILABLE_juce_audio_utils=1" "-DJUCE_MODULE_AVAILABLE_juce_core=1" "-DJUCE_MODULE_AVAILABLE_juce_data_structures=1" "-DJUCE_MODULE_AVAILABLE_juce_events=1" "-DJUCE_MODULE_AVAILABLE_juce_graphics=1" "-DJUCE_MODULE_AVAILABLE_juce_gui_basics=1" "-DJUCE_MODULE_AVAILABLE_juce_gui_extra=1" "-DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1" "-DJUCE_STRICT_REFCOUNTEDPOINTER=1" "-DJUCE_STANDALONE_APPLICATION=0" "-DJUCER_LINUX_MAKE_6D53C8B4=1" "-DJUCE_APP_VERSION=1.0.0" "-DJUCE_APP_VERSION_HEX=0x10000" $(shell $(PKG_CONFIG) --cflags alsa freetype2 fontconfig libcurl gtk+-x11-3.0) -pthread -I../../JuceLibraryCode -I$(HOME)/JUCE/modules $(CPPFLAGS)
+  
+  JUCE_CPPFLAGS_VST3 := "-DJucePlugin_Build_VST=0" "-DJucePlugin_Build_VST3=1" "-DJucePlugin_Build_AU=0" "-DJucePlugin_Build_AUv3=0" "-DJucePlugin_Build_AAX=0" "-DJucePlugin_Build_Standalone=0" "-DJucePlugin_Build_Unity=0" "-DJucePlugin_Build_LV2=0" "-DJucePlugin_Name=\"APCKey25Editor\"" "-DJucePlugin_Desc=\"APC Key 25 Editor\"" "-DJucePlugin_Manufacturer=\"YourCompany\"" "-DJucePlugin_ManufacturerCode=0x4d616e75" "-DJucePlugin_PluginCode=0x4b323565" "-DJucePlugin_IsSynth=0" "-DJucePlugin_WantsMidiInput=1" "-DJucePlugin_ProducesMidiOutput=1" "-DJucePlugin_IsMidiEffect=0" "-DJucePlugin_Version=1.0.0"
+  
+  JUCE_TARGET_VST3 := APCKey25Editor.vst3
+
+  JUCE_CFLAGS += $(JUCE_CPPFLAGS) $(TARGET_ARCH) -g -ggdb -O0 -fPIC $(CFLAGS)
+  JUCE_CXXFLAGS += $(JUCE_CFLAGS) -std=c++17 $(CXXFLAGS)
+  JUCE_LDFLAGS += $(TARGET_ARCH) -L$(JUCE_BINDIR) -L$(JUCE_LIBDIR) $(shell $(PKG_CONFIG) --libs alsa freetype2 fontconfig libcurl) -fvisibility=hidden -lrt -ldl -lpthread -shared $(LDFLAGS)
+
+  CLEANCMD = rm -rf $(JUCE_OUTDIR)/$(JUCE_TARGET_VST3) $(JUCE_OBJDIR)
+endif
+
+# Object files for VST3 (exclude Main.o which has main() function)
+OBJECTS_VST3 := \
+  $(JUCE_OBJDIR)/MainComponent.o \
+  $(JUCE_OBJDIR)/DynamicBeatSceneEditor.o \
+  $(JUCE_OBJDIR)/MetronomePlayer.o \
+  $(JUCE_OBJDIR)/APCLEDController.o \
+  $(JUCE_OBJDIR)/APCKey25PluginProcessor.o \
+  $(JUCE_OBJDIR)/APCKey25PluginEditor.o
+
+all-vst3: check-folder $(JUCE_OUTDIR)/$(JUCE_TARGET_VST3)
+
+check-folder:
+	@mkdir -p $(JUCE_OUTDIR)/$(JUCE_TARGET_VST3)/Contents/x86_64-linux
+
+$(JUCE_OUTDIR)/$(JUCE_TARGET_VST3): $(OBJECTS_VST3)
+	@echo "Linking VST3 plugin"
+	$(V_AT)$(CXX) -o $(JUCE_OUTDIR)/$(JUCE_TARGET_VST3)/Contents/x86_64-linux/APCKey25Editor.so $(OBJECTS_VST3) $(JUCE_LDFLAGS) $(RESOURCES) $(TARGET_ARCH)
+	@echo "VST3 plugin built: $(JUCE_OUTDIR)/$(JUCE_TARGET_VST3)"
+
+# Compile rules - need to recompile everything with -fPIC
+$(JUCE_OBJDIR)/%.o: ../../Source/%.cpp
+	-$(V_AT)mkdir -p $(JUCE_OBJDIR)
+	@echo "Compiling $<"
+	$(V_AT)$(CXX) $(JUCE_CXXFLAGS) $(JUCE_CPPFLAGS_VST3) -o "$@" -c "$<"
+
+clean-vst3:
+	$(CLEANCMD)
+
+.PHONY: all-vst3 clean-vst3 check-folder
