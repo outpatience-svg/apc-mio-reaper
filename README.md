@@ -70,8 +70,7 @@ For live shows, `reaper/tablight.py` is a small read-only REAPER daemon (via
 3. **Pad-clear-on-stop** — any transport stop wipes every RGB pad dark on both
    APCs: a clean slate after your "stop all clips" buttons or any other stop.
 
-LEDs are sent with direct rtmidi to the mio output ports (REAPER's own send path
-doesn't reach the mio from this kind of rig). See `reaper/` + [`CONTEXT.md`](./CONTEXT.md).
+LEDs are sent with direct rtmidi to the mio output ports (not using REAPER's own send path). See `reaper/` + [`CONTEXT.md`](./CONTEXT.md).
 
 ## Repo map
 | Path | What it is |
