@@ -83,7 +83,7 @@ LEDs are sent with direct rtmidi to the mio output ports (not using REAPER's own
 | [`pdfs/`](./pdfs/) | Reference docs: APC protocol + user guides, iConnectivity Common Sysex (the mio protocol). |
 
 ## Using an AI agent?
-Much of this was built iteratively with a coding agent (OpenCode / Claude). The
+Much of this was built iteratively with a coding agent (OpenCode). The
 agent does the work **on a machine you already have** — an old PC that *already
 runs Linux* and has the APC connected over USB (directly, or through the mio).
 You give it access to that box (e.g. SSH) plus the goal; it does **not** need to
