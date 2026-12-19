@@ -84,22 +84,33 @@ doesn't reach the mio from this kind of rig). See `reaper/` + [`CONTEXT.md`](./C
 | [`pdfs/`](./pdfs/) | Reference docs: APC protocol + user guides, iConnectivity Common Sysex (the mio protocol). |
 
 ## Using an AI agent?
-Much of this was built iteratively with a coding agent. Handy prompts to get one
-started on this repo:
+Much of this was built iteratively with a coding agent (OpenCode / Claude). The
+agent does the work **on a machine you already have** — an old PC that *already
+runs Linux* and has the APC connected over USB (directly, or through the mio).
+You give it access to that box (e.g. SSH) plus the goal; it does **not** need to
+find hardware or install an OS. Each prompt below is self‑contained: what's
+already true → the task → how to confirm it worked. Fill in `<host>` and any
+`<…>` placeholders before pasting.
 
-- **Build it** — "Clone `outpatience-svg/apc-mio-reaper`, install the JUCE build
-  deps from `editor/AGENTS.md`, then build the editor app
-  (`make -C editor/Builds/LinuxMakefile CONFIG=Release`). Tell me anything that's
-  missing or fails."
-- **Headless metronome box** — "Set this up as a headless Linux machine on old
-  hardware that plays my APC pad animations at login with no GUI interaction:
-  autostart the display app, keep CPU low, and make it survive reboots."
-- **Two APCs on one mio** — "Run `mio/setup.sh` to configure my mioXM for the Key
-  25 + mini, then verify `mioctl usbhost --list` shows pins on ports 21/22/23 and
-  that the CC ch1→ch2 remaps are active."
-- **Add an animation** — "Add a new [describe the pattern] pad animation / backing
-  track to the editor, using the existing beat-scene editor as a template and
-  exporting it as a MIDI file."
+- **Build the editor on my box** — "You have SSH access to my machine `<host>` (a
+  Linux PC; an APC is already connected). Clone `outpatience-svg/apc-mio-reaper`
+  there, install the JUCE build deps listed in `editor/AGENTS.md`, and build the
+  editor app: `make -C editor/Builds/LinuxMakefile CONFIG=Release`. Stop and report
+  any missing packages or compile errors instead of guessing."
+- **Turn my box into a headless metronome player** — "On my Linux machine `<host>`
+  (an old PC; the APC is connected and the display app is already built at
+  `<path-to-binary>`), make it play my saved pattern `<pattern-file>` automatically
+  at login with no GUI interaction. Keep CPU usage low for old hardware, make it
+  survive reboots, and show me the autostart unit/file you created plus how to stop
+  it."
+- **Route both APCs through my mio** — "On my Linux machine `<host>` (Key 25 mk2 +
+  mini mk2 are plugged into a mioXM's sockets 1 & 2), run `mio/setup.sh`, then prove
+  it worked: paste the output of `mioctl usbhost --list` (expect pins on ports
+  21/22/23) and confirm CC ch1→ch2 remaps are active on HST 1/2/5‑in + mini out."
+- **Add a new pad animation** — "In `editor/`, add a new pattern to the beat-scene
+  editor: [describe it, e.g. 'a 4/4 metronome with accented downbeats']. Model it on
+  the existing editors in `editor/Source/`, save it as a pattern file and export it
+  as a MIDI file. Show me the new files and exactly how to load the pattern."
 
 ## Requirements
 - **Main app:** Linux (developed on MX / Debian 13), JUCE + the build deps listed
